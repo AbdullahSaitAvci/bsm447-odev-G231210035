@@ -58,14 +58,19 @@ export default function PoemListScreen({ navigation }) {
       )}
 
       {!loading && !error && (
-        <FlatList
-          data={poems}
-          keyExtractor={(item) => item.key}
-          renderItem={({ item }) => (
-            <PoemRow poem={item} onPress={() => openDetail(item)} />
-          )}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-        />
+        <>
+          {/* Ek kural 3: listenin üstünde kayıt sayısı. Liste kaydırılsa da sabit kalır.
+              6 Aralık'ta aramayla birlikte filtrelenmiş sayıyı ve "Sonuç bulunamadı"yı gösterecek. */}
+          <Text style={styles.count}>{poems.length} kayıt</Text>
+          <FlatList
+            data={poems}
+            keyExtractor={(item) => item.key}
+            renderItem={({ item }) => (
+              <PoemRow poem={item} onPress={() => openDetail(item)} />
+            )}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+          />
+        </>
       )}
     </View>
   );
@@ -83,5 +88,13 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   retryText: { color: colors.onAccent, fontSize: fonts.body },
+  count: {
+    fontSize: fonts.small,
+    color: colors.muted,
+    paddingHorizontal: spacing.l,
+    paddingVertical: spacing.m,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
   separator: { height: 1, backgroundColor: colors.border },
 });
