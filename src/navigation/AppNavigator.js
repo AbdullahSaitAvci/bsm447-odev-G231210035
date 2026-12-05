@@ -11,6 +11,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import { colors, fonts } from '../theme';
 
 import PoemListScreen from '../screens/PoemListScreen';
 import SavedScreen from '../screens/SavedScreen';
@@ -18,6 +19,9 @@ import PoemDetailScreen from '../screens/PoemDetailScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
+
+// Başlıklar şiir kitabı havası için serif yazı tipiyle yazılır (iki navigatörde ortak)
+const headerTitleStyle = { fontFamily: fonts.serif };
 
 // Her sekmenin simgesi: seçiliyken dolu, değilken çerçeveli
 const TAB_ICONS = {
@@ -29,6 +33,8 @@ function Sekmeler() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
+        headerTitleStyle,
+        tabBarInactiveTintColor: colors.muted, // seçili olmayan sekme: soluk mürekkep
         tabBarIcon: ({ focused, color, size }) => {
           const icon = TAB_ICONS[route.name];
           return (
@@ -53,7 +59,7 @@ function Sekmeler() {
 
 export default function AppNavigator() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={{ headerTitleStyle }}>
       {/* Sekmelerin kendi başlığı var; Stack başlığı çift görünmesin diye kapalı */}
       <Stack.Screen
         name="Sekmeler"

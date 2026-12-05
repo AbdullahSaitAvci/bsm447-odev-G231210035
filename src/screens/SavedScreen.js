@@ -2,6 +2,7 @@
 // Şimdilik tek amaç: SavedContext'e bağlandığını görmek (kayıt sayısını yazar).
 import { StyleSheet, Text, View } from 'react-native';
 import { useSaved } from '../context/SavedContext';
+import { colors, fonts } from '../theme';
 
 export default function SavedScreen() {
   const { saved } = useSaved();
@@ -14,6 +15,6 @@ export default function SavedScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  text: { fontSize: 16 },
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
+  text: { fontSize: fonts.body, color: colors.muted },
 });

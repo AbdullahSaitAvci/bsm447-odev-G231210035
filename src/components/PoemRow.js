@@ -23,9 +23,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.l,
     paddingVertical: spacing.m + spacing.s,
-    backgroundColor: colors.background,
+    backgroundColor: colors.card,
   },
   texts: { flex: 1 }, // başlık alanı genişler, rozet sağda kalır
-  title: { fontSize: fonts.title, color: colors.text },
+  title: { fontSize: fonts.title, color: colors.text, fontFamily: fonts.serif },
   detail: { fontSize: fonts.small, color: colors.muted, marginTop: spacing.s / 2 },
 });

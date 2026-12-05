@@ -82,6 +82,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.m,
     borderRadius: 8,
   },
-  retryText: { color: '#fff', fontSize: fonts.body },
+  retryText: { color: colors.onAccent, fontSize: fonts.body },
   separator: { height: 1, backgroundColor: colors.border },
 });

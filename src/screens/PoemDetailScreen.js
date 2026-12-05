@@ -1,6 +1,7 @@
 // YER TUTUCU: gerçek Detay ekranı (satır satır FlatList) 8 Aralık'ta yazılacak.
 // Şimdilik tek amaç: şiirin route.params ile gerçekten geldiğini görmek.
 import { StyleSheet, Text, View } from 'react-native';
+import { colors, fonts, spacing } from '../theme';
 
 export default function PoemDetailScreen({ route }) {
   // Navigasyon bu ekrana şiiri parametre olarak verir; global değişken kullanılmaz
@@ -16,7 +17,13 @@ export default function PoemDetailScreen({ route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  title: { fontSize: 22, fontWeight: 'bold' },
-  text: { fontSize: 16 },
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.m,
+    backgroundColor: colors.background,
+  },
+  title: { fontSize: 22, fontWeight: 'bold', color: colors.text, fontFamily: fonts.serif },
+  text: { fontSize: fonts.body, color: colors.muted },
 });

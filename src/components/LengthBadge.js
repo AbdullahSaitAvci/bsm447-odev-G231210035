@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.s / 2,
     borderRadius: 10,
   },
-  short: { backgroundColor: colors.muted },
-  long: { backgroundColor: colors.accent },
-  text: { color: '#fff', fontSize: fonts.small },
+  short: { backgroundColor: colors.muted },  // Kısa: soluk mürekkep
+  long: { backgroundColor: colors.accent },  // Uzun: bordo
+  text: { color: colors.onAccent, fontSize: fonts.small },
 });
