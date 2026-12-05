@@ -1,41 +1,87 @@
-// YER TUTUCU: 5 Aralık'ta PoetryDB'den gelen gerçek liste burada olacak.
-// Şimdilik tek işi, Detay ekranına route.params ile bir şiir nesnesi göndermeyi denemek.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-
-// Geçici örnek veri. Gerçek kayıtla aynı alanlara sahip:
-// key (benzersiz anahtar), title, linecount (SAYI), lines (satır dizisi)
-const ORNEK_SIIR = {
-  key: 'ornek-siir',
-  title: 'Örnek Şiir',
-  linecount: 4,
-  lines: ['Birinci satır', 'İkinci satır', '', 'Üçüncü satır'],
-};
+// Liste ekranı: şiirleri çeker ve FlatList ile gösterir.
+// Veri çekme kalıbı Hafta 7 notundaki loadUsers ile aynı (state + async + useEffect).
+// İSKELET: veri şimdilik sahte (poetryApi), arama 6 Aralık'ta, Rastgele şiir düğmesi 7 Aralık'ta.
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { fetchPoems } from '../api/poetryApi';
+import PoemRow from '../components/PoemRow';
+import { colors, fonts, spacing } from '../theme';
 
 export default function PoemListScreen({ navigation }) {
+  // 1. DURUM (STATE)
+  const [poems, setPoems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // 2. VERİYİ ÇEK
+  const loadPoems = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await fetchPoems();
+      setPoems(data);
+    } catch (e) {
+      console.log(e);
+      setError('Şiirler yüklenemedi. İnterneti kontrol edin.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPoems();
+  }, []);
+
+  // Seçilen şiiri Detay'a route.params ile gönderir (global değişken yok)
+  const openDetail = (poem) => {
+    navigation.navigate('Detay', { poem });
+  };
+
+  // İSKELET: 7 Aralık'ta "Rastgele şiir" düğmesine bağlanacak
+  const handleRandom = () => {
+    const index = Math.floor(Math.random() * poems.length);
+    openDetail(poems[index]);
+  };
+
+  // 3. EKRAN
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>Liste ekranı (yer tutucu)</Text>
+      {loading && <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />}
 
-      {/* GEÇİCİ düğme: 5 Aralık'ta listedeki satırlara dokunma ile değişecek */}
-      <Pressable
-        style={styles.button}
-        // Şiir, global değişkenle değil route.params ile taşınır (ödev şartı)
-        onPress={() => navigation.navigate('Detay', { poem: ORNEK_SIIR })}
-      >
-        <Text style={styles.buttonText}>Örnek şiiri Detay'da aç</Text>
-      </Pressable>
+      {error && (
+        <View style={styles.errorBox}>
+          <Text style={styles.errorText}>{error}</Text>
+          <Pressable style={styles.retry} onPress={loadPoems}>
+            <Text style={styles.retryText}>Tekrar dene</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {!loading && !error && (
+        <FlatList
+          data={poems}
+          keyExtractor={(item) => item.key}
+          renderItem={({ item }) => (
+            <PoemRow poem={item} onPress={() => openDetail(item)} />
+          )}
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  text: { fontSize: 16 },
-  button: {
-    backgroundColor: '#2f2f2f',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+  container: { flex: 1, backgroundColor: colors.background },
+  loader: { marginTop: spacing.l * 2 },
+  errorBox: { alignItems: 'center', padding: spacing.l, gap: spacing.m },
+  errorText: { fontSize: fonts.body, color: colors.text, textAlign: 'center' },
+  retry: {
+    backgroundColor: colors.accent,
+    paddingHorizontal: spacing.l,
+    paddingVertical: spacing.m,
     borderRadius: 8,
   },
-  buttonText: { color: '#fff', fontSize: 15 },
+  retryText: { color: '#fff', fontSize: fonts.body },
+  separator: { height: 1, backgroundColor: colors.border },
 });
