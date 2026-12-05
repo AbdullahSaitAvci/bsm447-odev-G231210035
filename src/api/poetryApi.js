@@ -1,46 +1,41 @@
 // PoetryDB ile konuşan katman. Ekranlar veriyi yalnızca buradan alır.
-// İSKELET: fetchPoems şimdilik ağa çıkmıyor, sahte veri döndürüyor (Aşama 3'te gerçek fetch).
+// Veri her açılışta ağdan çekilir; projede JSON kopyası tutulmaz.
 
 export const AUTHOR = 'Edgar Allan Poe';
 // encodeURIComponent boşlukları %20 yapar: .../author/Edgar%20Allan%20Poe
 export const API_URL = `https://poetrydb.org/author/${encodeURIComponent(AUTHOR)}`;
 
-// Sahte veri, API'nin döndürdüğü biçimle aynı: linecount METİN olarak geliyor
-const SAHTE_YANIT = [
-  {
-    title: 'Sahte Şiir Bir',
-    author: AUTHOR,
-    lines: ['Birinci satır', 'İkinci satır', '', 'Üçüncü satır'],
-    linecount: '4',
-  },
-  {
-    title: 'Sahte Şiir İki',
-    author: AUTHOR,
-    lines: ['Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On', 'On bir', 'On iki', 'On üç', 'On dört'],
-    linecount: '14',
-  },
-  {
-    title: 'Sahte Şiir Üç',
-    author: AUTHOR,
-    lines: ['Uzun bir şiirin ilk satırı'],
-    linecount: '20', // sahte: rozetin "Uzun" yazdığını görmek için
-  },
-];
-
 // Ham API kayıtlarını uygulamanın kullandığı biçime çevirir:
-// linecount → sayı, key → benzersiz anahtar (FlatList keyExtractor için)
-// İSKELET: tekrar eden başlık kuralı (title + index) Aşama 3'te eklenecek.
+// - linecount metin gelir ("113") → sayıya çevrilir (Kısa/Uzun karşılaştırması için)
+// - key: FlatList'in keyExtractor'ı için benzersiz anahtar
 export function normalizePoems(raw) {
-  return raw.map((poem) => ({
+  // Her başlığın kaç kez geçtiğini say: Poe'da "To Helen", "To Marie Louise (Shew)"
+  // ve "To----" ikişer kez geçiyor, yalnızca başlık anahtar olarak yetmez
+  const counts = {};
+  raw.forEach((poem) => {
+    counts[poem.title] = (counts[poem.title] || 0) + 1;
+  });
+
+  return raw.map((poem, index) => ({
     ...poem,
-    key: poem.title,
     linecount: Number(poem.linecount),
+    // Başlık tekse kendisi, tekrar ediyorsa sonuna sıra numarası eklenir (ör. "To Helen-7")
+    key: counts[poem.title] > 1 ? `${poem.title}-${index}` : poem.title,
   }));
 }
 
-// Şiirleri getirir. async olduğu için çağıran taraf await ile bekler.
+// Poe'nun şiirlerini PoetryDB'den çeker. Hata olursa fırlatır;
+// hatayı yakalayıp ekranda göstermek çağıranın (PoemListScreen.loadPoems) işi.
 export async function fetchPoems() {
-  // Ağ gecikmesini taklit et: ekranda yükleniyor göstergesi kısa süre görünsün
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  return normalizePoems(SAHTE_YANIT);
+  const response = await fetch(API_URL);
+  if (!response.ok) {
+    throw new Error(`Sunucu hatası: ${response.status}`);
+  }
+  const json = await response.json();
+
+  // PoetryDB yazarı bulamazsa dizi yerine { status: 404, reason: "Not found" } döner
+  if (!Array.isArray(json)) {
+    throw new Error(`Beklenmeyen yanıt: ${json.reason ?? 'dizi değil'}`);
+  }
+  return normalizePoems(json);
 }
