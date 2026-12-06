@@ -1,10 +1,12 @@
 // Liste ekranı: şiirleri çeker ve FlatList ile gösterir.
 // Veri çekme kalıbı Hafta 7 notundaki loadUsers ile aynı (state + async + useEffect).
-// İSKELET: veri şimdilik sahte (poetryApi), arama 6 Aralık'ta, Rastgele şiir düğmesi 7 Aralık'ta.
+// Arama: büyük/küçük harfe duyarsız, telefonda indirilen dizi üzerinde yapılır (sunucuya yeni istek atmaz).
+// İSKELET: Rastgele şiir düğmesi 7 Aralık'ta.
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { fetchPoems } from '../api/poetryApi';
 import PoemRow from '../components/PoemRow';
+import { normalizeText } from '../utils/text';
 import { colors, fonts, spacing } from '../theme';
 
 export default function PoemListScreen({ navigation }) {
@@ -12,6 +14,13 @@ export default function PoemListScreen({ navigation }) {
   const [poems, setPoems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [query, setQuery] = useState(''); // arama kutusundaki metin
+
+  // Arama sonucu: state değil, her çizimde poems ve query'den yeniden hesaplanır.
+  // Ayrıca saklanmadığı için poems ile birbirini tutmaz hâle gelemez.
+  const filteredPoems = poems.filter((poem) =>
+    normalizeText(poem.title).includes(normalizeText(query))
+  );
 
   // 2. VERİYİ ÇEK
   const loadPoems = async () => {
@@ -59,16 +68,32 @@ export default function PoemListScreen({ navigation }) {
 
       {!loading && !error && (
         <>
-          {/* Ek kural 3: listenin üstünde kayıt sayısı. Liste kaydırılsa da sabit kalır.
-              6 Aralık'ta aramayla birlikte filtrelenmiş sayıyı ve "Sonuç bulunamadı"yı gösterecek. */}
-          <Text style={styles.count}>{poems.length} kayıt</Text>
+          <TextInput
+            style={styles.search}
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Şiir adı ara…"
+            placeholderTextColor={colors.muted}
+            autoCorrect={false}      // klavye "Raven"i başka kelimeye çevirmesin
+            autoCapitalize="none"
+          />
+
+          {/* Ek kural 3: aramaya göre güncellenen kayıt sayısı; sonuç yoksa "Sonuç bulunamadı".
+              Liste kaydırılsa da bu satır sabit kalır. */}
+          <Text style={styles.count}>
+            {filteredPoems.length > 0 ? `${filteredPoems.length} kayıt` : 'Sonuç bulunamadı'}
+          </Text>
+
           <FlatList
-            data={poems}
+            data={filteredPoems}
             keyExtractor={(item) => item.key}
             renderItem={({ item }) => (
               <PoemRow poem={item} onPress={() => openDetail(item)} />
             )}
             ItemSeparatorComponent={() => <View style={styles.separator} />}
+            // Liste boşken (sonuç yok) gösterilen kısa ipucu
+            ListEmptyComponent={<Text style={styles.empty}>Aramayı değiştirmeyi deneyin.</Text>}
+            keyboardShouldPersistTaps="handled" // klavye açıkken de satıra tek dokunuşla geçilsin
           />
         </>
       )}
@@ -88,6 +113,18 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   retryText: { color: colors.onAccent, fontSize: fonts.body },
+  search: {
+    margin: spacing.l,
+    marginBottom: spacing.s,
+    paddingHorizontal: spacing.m + spacing.s,
+    paddingVertical: spacing.m,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    fontSize: fonts.body,
+    color: colors.text,
+  },
   count: {
     fontSize: fonts.small,
     color: colors.muted,
@@ -97,4 +134,5 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   separator: { height: 1, backgroundColor: colors.border },
+  empty: { textAlign: 'center', color: colors.muted, fontSize: fonts.body, marginTop: spacing.l * 2 },
 });
