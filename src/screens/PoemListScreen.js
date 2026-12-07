@@ -1,7 +1,7 @@
 // Liste ekranı: şiirleri çeker ve FlatList ile gösterir.
 // Veri çekme kalıbı Hafta 7 notundaki loadUsers ile aynı (state + async + useEffect).
 // Arama: büyük/küçük harfe duyarsız, telefonda indirilen dizi üzerinde yapılır (sunucuya yeni istek atmaz).
-// İSKELET: Rastgele şiir düğmesi 7 Aralık'ta.
+// "Rastgele şiir" düğmesi: yüklenen tüm şiirlerden birini seçip Detay'ı açar.
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { fetchPoems } from '../api/poetryApi';
@@ -46,8 +46,11 @@ export default function PoemListScreen({ navigation }) {
     navigation.navigate('Detay', { poem });
   };
 
-  // İSKELET: 7 Aralık'ta "Rastgele şiir" düğmesine bağlanacak
+  // Rastgele şiir: aramadan bağımsız olarak tüm şiirler arasından seçer.
+  // Math.random() 0 ile 1 arasında sayı verir; şiir sayısıyla çarpıp aşağı yuvarlarsak
+  // 0 ile poems.length - 1 arasında geçerli bir sıra numarası çıkar.
   const handleRandom = () => {
+    if (poems.length === 0) return; // veri yokken yapılacak bir şey yok
     const index = Math.floor(Math.random() * poems.length);
     openDetail(poems[index]);
   };
@@ -77,6 +80,15 @@ export default function PoemListScreen({ navigation }) {
             autoCorrect={false}      // klavye "Raven"i başka kelimeye çevirmesin
             autoCapitalize="none"
           />
+
+          {/* Konu kartı: Rastgele şiir. Şiir yokken pasif ve soluk görünür. */}
+          <Pressable
+            style={[styles.random, poems.length === 0 && styles.randomDisabled]}
+            onPress={handleRandom}
+            disabled={poems.length === 0}
+          >
+            <Text style={styles.randomText}>Rastgele şiir</Text>
+          </Pressable>
 
           {/* Ek kural 3: aramaya göre güncellenen kayıt sayısı; sonuç yoksa "Sonuç bulunamadı".
               Liste kaydırılsa da bu satır sabit kalır. */}
@@ -125,6 +137,16 @@ const styles = StyleSheet.create({
     fontSize: fonts.body,
     color: colors.text,
   },
+  random: {
+    marginHorizontal: spacing.l,
+    marginBottom: spacing.m,
+    paddingVertical: spacing.m,
+    alignItems: 'center',
+    backgroundColor: colors.accent,
+    borderRadius: 8,
+  },
+  randomDisabled: { opacity: 0.4 },
+  randomText: { color: colors.onAccent, fontSize: fonts.body, fontFamily: fonts.serif },
   count: {
     fontSize: fonts.small,
     color: colors.muted,
