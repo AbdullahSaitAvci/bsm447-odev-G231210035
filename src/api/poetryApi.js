@@ -5,8 +5,21 @@ export const AUTHOR = 'Edgar Allan Poe';
 // encodeURIComponent boşlukları %20 yapar: .../author/Edgar%20Allan%20Poe
 export const API_URL = `https://poetrydb.org/author/${encodeURIComponent(AUTHOR)}`;
 
+// Kaynak metindeki düz yazı işaretlerini temizler (yalnızca gösterim için, anlam değişmez):
+// - _vurgu_  : alt çizgiler italik işaretidir, ekranda italik olmadığı için silinir
+// - --       : Poe'nun uzun tire (—) işareti kaynakta iki tire olarak yazılmış;
+//              iki kelimenin arasında birer boşlukla " — " olarak gösterilir
+// İki noktalama (: ; , ...) gerçek noktalama olduğu için dokunulmaz.
+function cleanLine(line) {
+  return line
+    .replace(/_/g, '')
+    .replace(/\s*-{2,}\s*/g, ' — ') // iki (ya da daha çok) tire → boşluklu uzun tire
+    .trimEnd();                     // satır sonundaki tireden kalan fazla boşluğu at (girinti korunur)
+}
+
 // Ham API kayıtlarını uygulamanın kullandığı biçime çevirir:
 // - linecount metin gelir ("113") → sayıya çevrilir (Kısa/Uzun karşılaştırması için)
+// - lines: her satır cleanLine'dan geçer (başlık değişmez)
 // - key: FlatList'in keyExtractor'ı için benzersiz anahtar
 export function normalizePoems(raw) {
   // Her başlığın kaç kez geçtiğini say: Poe'da "To Helen", "To Marie Louise (Shew)"
@@ -19,6 +32,7 @@ export function normalizePoems(raw) {
   return raw.map((poem, index) => ({
     ...poem,
     linecount: Number(poem.linecount),
+    lines: poem.lines.map(cleanLine),
     // Başlık tekse kendisi, tekrar ediyorsa sonuna sıra numarası eklenir (ör. "To Helen-7")
     key: counts[poem.title] > 1 ? `${poem.title}-${index}` : poem.title,
   }));
