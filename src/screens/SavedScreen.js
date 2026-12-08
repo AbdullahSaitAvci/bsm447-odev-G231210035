@@ -22,7 +22,7 @@ export default function SavedScreen({ navigation }) {
   return (
     <FlatList
       style={styles.container}
-      data={saved}
+      data={[...saved].reverse()} // en son kaydedilen en üstte; kopya alınır, saved'in kendisi değişmez
       keyExtractor={(item) => item.key}
       // Şiir, Liste'deki gibi route.params ile Detay'a gider (global değişken yok)
       renderItem={({ item }) => (
