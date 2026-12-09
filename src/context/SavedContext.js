@@ -13,7 +13,7 @@ export function SavedProvider({ children }) {
     loadSaved().then(setSaved);
   }, []);
 
-  // Bu şiir kayıtlı mı? (Detay'daki düğmenin yazısı buna göre değişecek)
+  // Bu şiir kayıtlı mı? (Detay'daki düğmenin yazısı buna göre değişir)
   const isSaved = (key) => saved.some((poem) => poem.key === key);
 
   // Kayıtlıysa çıkar, değilse ekle; yeni listeyi depoya da yaz

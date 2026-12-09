@@ -1,5 +1,5 @@
 // Şiirin satır sayısına göre "Kısa" ya da "Uzun" rozeti.
-// Kullanan: PoemRow (ve 8 Aralık'ta PoemDetailScreen)
+// Kullanan: PoemRow ve PoemDetailScreen
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, spacing } from '../theme';
 

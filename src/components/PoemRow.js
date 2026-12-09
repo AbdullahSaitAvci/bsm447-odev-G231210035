@@ -1,5 +1,5 @@
 // Listede tek bir şiir satırı: başlık, satır sayısı ve Kısa/Uzun rozeti.
-// Kullanan: PoemListScreen (ve 10 Aralık'ta SavedScreen)
+// Kullanan: PoemListScreen ve SavedScreen
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import LengthBadge from './LengthBadge';
 import { colors, fonts, spacing } from '../theme';
