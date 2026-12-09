@@ -54,6 +54,7 @@ Dikkat edilecekler:
 - `lines` içindeki boş dizeler (`""`) kıta aralarıdır; bazı satırlar boşlukla başlar (girinti).
 - Yazar bulunamazsa PoetryDB dizi yerine `{ "status": 404, "reason": "Not found" }` döner; kod, yanıtın dizi olduğunu kontrol eder.
 - Liste her açılışta ağdan çekilir; projede JSON kopyası tutulmaz.
+- Satırlarda düz yazı işaretleri vardır: vurgu için `_sözcük_` ve Poe'nun uzun tiresi için `--` (örn. `They wave:--from`). `poetryApi.js` içindeki `cleanLine`, veri çekilirken her satırda `_` işaretini siler ve `--` işaretini boşluklu uzun tireye (` — `) çevirir. Başlıklara, girintilere ve gerçek noktalamaya (`:` `;` gibi) dokunmaz.
 
 ## 4. Veri akışı
 
@@ -91,6 +92,7 @@ Kaydedilenler için Context seçildi, çünkü aynı listeyi iki ekran okuyup de
 - **Yöntem:** AsyncStorage; tek anahtar: `@kuzgun/kaydedilenler`.
 - **Değer:** Kaydedilen şiirlerin JSON dizisi. Şiirin tamamı (`lines` dahil) saklanır; böylece kaydedilen bir şiir internet olmadan da açılabilir.
 - **Akış:** Uygulama açılınca `loadSaved()` diziyi okuyup Context'e yükler; her değişiklikte `persistSaved()` diziyi yeniden yazar.
+- **Sıralama:** Yeni kaydedilen şiir listenin sonuna eklenir; Kaydedilenler ekranı listeyi tersine çevirerek (`[...saved].reverse()`) en son kaydedileni en üstte gösterir.
 - **Hata durumu:** Okuma ya da yazma hatası uygulamayı çökertmez; hata konsola yazılır, liste boş başlar.
 
 Örnek değer:
@@ -134,7 +136,7 @@ Sayı `filteredPoems.length` değerinden gelir; arama metni her değiştiğinde 
 
 ### Rastgele şiir
 
-Listenin üstündeki düğme, yüklenen şiirler içinden `Math.random()` ile birini seçer ve Detay'ı o şiirle açar. Veri yokken düğme pasiftir.
+Listenin üstündeki düğme, yüklenen şiirler içinden `Math.floor(Math.random() * poems.length)` ile bir sıra numarası seçer ve Detay'ı o şiirle açar. Seçim aramadan bağımsızdır (filtrelenmiş liste değil, tüm şiirler). Veri yokken düğme pasiftir.
 
 ### Satır satır gösterim
 
@@ -143,11 +145,13 @@ Detay'da `lines` dizisi `FlatList` ile çizilir:
 - Anahtar, dizideki sıradır (index); çünkü aynı dize birden çok kez geçebilir (The Raven'daki nakarat dizeleri gibi).
 - Boş dize kıta arası boşluk olarak çizilir; satır başındaki boşluklar korunur.
 - Başlık, satır sayısı ve rozet `ListHeaderComponent` içindedir; böylece uzun şiirlerde ekran tek parça kayar.
+- Satırlar API'den geldiği gibi değil, `cleanLine` ile temizlenmiş hâliyle çizilir (bkz. bölüm 3).
 
-## 8. Klasör yapısı (hedeflenen)
+## 8. Klasör yapısı
 
 ```
-App.js                        SavedProvider + NavigationContainer + AppNavigator
+App.js                        SavedProvider + NavigationContainer (tema) + AppNavigator
+eas.json                      EAS build profili: preview → APK
 src/
   navigation/AppNavigator.js  Stack (Sekmeler + Detay) ve Tab (Liste + Kaydedilenler)
   screens/
@@ -157,11 +161,11 @@ src/
   components/
     PoemRow.js                Listede bir şiir satırı (Liste ve Kaydedilenler ortak)
     LengthBadge.js            Kısa / Uzun rozeti
-  api/poetryApi.js            AUTHOR, API_URL, fetchPoems()
+  api/poetryApi.js            AUTHOR, API_URL, fetchPoems(), normalizePoems(), cleanLine()
   context/SavedContext.js     saved, isSaved(), toggleSaved()
   storage/savedStorage.js     loadSaved(), persistSaved()
   utils/text.js               normalizeText()
-  theme.js                    Renkler ve yazı tipleri
+  theme.js                    Renkler (parşömen, mürekkep, bordo), serif yazı tipi, boşluklar
 docs/
   MIMARI.md                   Bu belge
   screenshots/                README'deki ekran görüntüleri
