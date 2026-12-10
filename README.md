@@ -2,7 +2,7 @@
 
 BSM447 Mobil Uygulama Geliştirme dersi (2026–2027 Güz) dönem ödevi. React Native ve Expo ile yazılan, üç ekranlı (Liste → Detay → Kaydedilenler) bir şiir antolojisi uygulaması. Şiirler, uygulama çalışırken PoetryDB'den çekilir.
 
-> **Durum:** Geliştirme sürüyor. İlerleme commit geçmişinde görülebilir.
+>> **Durum:** Uygulama çalışıyor, APK derlendi. Teslim hazırlığı sürüyor. İlerleme commit geçmişinde görülebilir.
 
 ## Ödev bilgileri
 
