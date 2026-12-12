@@ -15,11 +15,9 @@ BSM447 Mobil Uygulama Geliştirme dersi (2026–2027 Güz) dönem ödevi. React 
 | Kalıcı veri yöntemi | AsyncStorage (`@react-native-async-storage/async-storage`) |
 | Veri kaynağı | [PoetryDB](https://poetrydb.org) · `https://poetrydb.org/author/Edgar%20Allan%20Poe` |
 
-## Ekran görüntüleri
-
 | Liste | Detay | Kaydedilenler |
 | --- | --- | --- |
-| _(eklenecek)_ | _(eklenecek)_ | _(eklenecek)_ |
+| ![Liste](docs/screenshots/liste.jpeg) | ![Detay](docs/screenshots/detay.jpeg) | ![Kaydedilenler](docs/screenshots/kaydedilenler.jpeg) |
 
 ## Bağlantılar
 
@@ -64,7 +62,7 @@ Android için APK üretmek:
 eas build -p android --profile preview
 ```
 
-## Proje yapısı (hedeflenen)
+## Proje yapısı
 
 ```
 App.js            Uygulamanın girişi: sağlayıcılar ve navigasyon
@@ -76,6 +74,7 @@ src/
   context/        Kaydedilenlerin ekranlar arasında paylaşılması
   storage/        AsyncStorage okuma/yazma
   utils/          Arama için metin normalleştirme
+    theme.js        Renkler, yazı tipi ve boşluklar
 docs/
   MIMARI.md       Mimari kararlar ve veri akışı
 ```
