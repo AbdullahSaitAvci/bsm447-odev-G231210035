@@ -17,7 +17,7 @@ BSM447 Mobil Uygulama Geliştirme dersi (2026–2027 Güz) dönem ödevi. React 
 
 | Liste | Detay | Kaydedilenler |
 | --- | --- | --- |
-| ![Liste](docs/screenshots/liste.jpeg) | ![Detay](docs/screenshots/detay.jpeg) | ![Kaydedilenler](docs/screenshots/kaydedilenler.jpeg) |
+| ![Liste](docs/screenshots/iste.jpeg) | ![Detay](docs/screenshots/detay.jpeg) | ![Kaydedilenler](docs/screenshots/kaydedilenler.jpeg) |
 
 ## Bağlantılar
 
