@@ -15,6 +15,7 @@ export default function PoemListScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [query, setQuery] = useState(''); // arama kutusundaki metin
+  const [refreshing, setRefreshing] = useState(false); // aşağı çekip yenileme sürüyor mu
 
   // Arama sonucu: state değil, her çizimde poems ve query'den yeniden hesaplanır.
   // Ayrıca saklanmadığı için poems ile birbirini tutmaz hâle gelemez.
@@ -34,6 +35,20 @@ export default function PoemListScreen({ navigation }) {
       setError('Şiirler yüklenemedi. İnterneti kontrol edin.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Aşağı çekince yenile: loading'i açmaz, liste yerinde kalır.
+  // Hata olursa eski liste ekranda durur.
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      const data = await fetchPoems();
+      setPoems(data);
+    } catch (e) {
+      console.log(e);
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -106,6 +121,8 @@ export default function PoemListScreen({ navigation }) {
             // Liste boşken (sonuç yok) gösterilen kısa ipucu
             ListEmptyComponent={<Text style={styles.empty}>Aramayı değiştirmeyi deneyin.</Text>}
             keyboardShouldPersistTaps="handled" // klavye açıkken de satıra tek dokunuşla geçilsin
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
           />
         </>
       )}
