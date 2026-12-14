@@ -4,8 +4,10 @@
 //   ├── "Sekmeler"  → Bottom Tab
 //   │     ├── "Liste"          (PoemListScreen)
 //   │     └── "Kaydedilenler"  (SavedScreen)
-//   └── "Detay"     (PoemDetailScreen)  ← sekmelerin ÜSTÜNE açılır
+//   ├── "Detay"     (PoemDetailScreen)  ← sekmelerin ÜSTÜNE açılır
+//   └── "Hakkında"  (AboutScreen)       ← hamburger menüden açılır
 //
+// Hamburger menü (☰) MenuButton bileşenidir; "Sekmeler" ve "Hakkında" başlıklarının solunda durur.
 // "Detay" sekmelerle aynı seviyede değil, onları saran Stack'te durur.
 // Bu yüzden Detay açılınca alt sekme çubuğu gizlenir ve geri tuşu sekmelere döner.
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -16,6 +18,8 @@ import { colors, fonts } from '../theme';
 import PoemListScreen from '../screens/PoemListScreen';
 import SavedScreen from '../screens/SavedScreen';
 import PoemDetailScreen from '../screens/PoemDetailScreen';
+import AboutScreen from '../screens/AboutScreen';
+import MenuButton from '../components/MenuButton';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -34,6 +38,7 @@ function Sekmeler() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerTitleStyle,
+        headerLeft: () => <MenuButton />, // sol üstte hamburger menü
         tabBarInactiveTintColor: colors.muted, // seçili olmayan sekme: soluk mürekkep
         tabBarIcon: ({ focused, color, size }) => {
           const icon = TAB_ICONS[route.name];
@@ -73,6 +78,12 @@ export default function AppNavigator() {
         options={({ route }) => ({
           title: route.params?.poem?.title ?? 'Şiir',
         })}
+      />
+      {/* Hakkında: soldaki ☰ menüyü açar; ekranın başlığı Stack'ten gelir */}
+      <Stack.Screen
+        name="Hakkında"
+        component={AboutScreen}
+        options={{ headerLeft: () => <MenuButton />, headerBackVisible: false }}
       />
     </Stack.Navigator>
   );
