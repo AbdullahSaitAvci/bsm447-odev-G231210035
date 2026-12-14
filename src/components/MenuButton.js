@@ -1,7 +1,7 @@
 // Hamburger menü: sol üstteki ☰ simgesi + soldan kayarak açılan yan panel.
 // Hocanın 10. hafta örneğindeki gibi: menü öğesine basınca navigate + menüyü kapat.
 // Kayma animasyonu React Native'in kendi Animated API'siyle yapılır (ek paket gerekmez).
-// Başlık çubuklarına headerLeft olarak konur (AppNavigator.js).
+// Sekme ekranlarının başlığına headerLeft olarak konur (AppNavigator.js); bu yüzden navigation sekme navigatörüdür.
 import { useRef, useState } from 'react';
 import { Animated, Modal, Pressable, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -9,9 +9,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, spacing } from '../theme';
 
-// Menüdeki öğeler: etiket, simge ve gidilecek Stack ekranı
+// Menüdeki öğeler: etiket, simge ve gidilecek sekme ekranı (AppNavigator.js'teki Tab ekran adları).
+// Hakkında alt çubukta görünmeyen gizli bir sekmedir; yalnızca bu menüden açılır.
 const ITEMS = [
-  { label: 'Şiirler', icon: 'book-outline', screen: 'Sekmeler' },
+  { label: 'Liste', icon: 'book-outline', screen: 'Liste' },
+  { label: 'Kaydedilenler', icon: 'bookmark-outline', screen: 'Kaydedilenler' },
   { label: 'Hakkında', icon: 'information-circle-outline', screen: 'Hakkında' },
 ];
 
@@ -41,11 +43,11 @@ export default function MenuButton() {
     animateTo(1);
   };
 
-  // Önce panel geri kayar, animasyon bitince Modal kapanır. İsteğe bağlı olarak bir ekrana gider.
-  const closeMenu = (screen) => {
+  // Önce panel geri kayar, animasyon bitince Modal kapanır. Bir öğe verildiyse o ekrana gider.
+  const closeMenu = (item) => {
     animateTo(0, () => {
       setOpen(false);
-      if (screen) navigation.navigate(screen);
+      if (item) navigation.navigate(item.screen); // kardeş sekmeye geçiş
     });
   };
 
@@ -77,7 +79,7 @@ export default function MenuButton() {
         >
           <Text style={styles.title}>Kuzgun</Text>
           {ITEMS.map((item) => (
-            <Pressable key={item.screen} style={styles.item} onPress={() => closeMenu(item.screen)}>
+            <Pressable key={item.label} style={styles.item} onPress={() => closeMenu(item)}>
               <Ionicons name={item.icon} size={22} color={colors.text} />
               <Text style={styles.itemText}>{item.label}</Text>
             </Pressable>

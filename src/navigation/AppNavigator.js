@@ -3,11 +3,12 @@
 //   Stack
 //   ├── "Sekmeler"  → Bottom Tab
 //   │     ├── "Liste"          (PoemListScreen)
-//   │     └── "Kaydedilenler"  (SavedScreen)
-//   ├── "Detay"     (PoemDetailScreen)  ← sekmelerin ÜSTÜNE açılır
-//   └── "Hakkında"  (AboutScreen)       ← hamburger menüden açılır
+//   │     ├── "Kaydedilenler"  (SavedScreen)
+//   │     └── "Hakkında"       (AboutScreen)  ← alt çubukta görünmez, yalnızca ☰ menüden açılır
+//   └── "Detay"     (PoemDetailScreen)  ← sekmelerin ÜSTÜNE açılır
 //
-// Hamburger menü (☰) MenuButton bileşenidir; "Sekmeler" ve "Hakkında" başlıklarının solunda durur.
+// Hamburger menü (☰) MenuButton bileşenidir; üç sekmenin başlığında solda durur.
+// Menüdeki öğeler sekme adlarıdır, bu yüzden navigate('Kaydedilenler') doğrudan o sekmeye geçer.
 // "Detay" sekmelerle aynı seviyede değil, onları saran Stack'te durur.
 // Bu yüzden Detay açılınca alt sekme çubuğu gizlenir ve geri tuşu sekmelere döner.
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -31,6 +32,7 @@ const headerTitleStyle = { fontFamily: fonts.serif };
 const TAB_ICONS = {
   Liste: { active: 'book', inactive: 'book-outline' },
   Kaydedilenler: { active: 'bookmark', inactive: 'bookmark-outline' },
+  Hakkında: { active: 'information-circle', inactive: 'information-circle-outline' }, // gizli sekme; yine de tanımlı kalsın
 };
 
 function Sekmeler() {
@@ -58,6 +60,12 @@ function Sekmeler() {
         options={{ title: 'Poe Şiirleri' }}
       />
       <Tab.Screen name="Kaydedilenler" component={SavedScreen} />
+      {/* Hakkında: tabBarButton boş döndüğü için alt çubukta düğmesi çıkmaz, ama sekme olarak vardır */}
+      <Tab.Screen
+        name="Hakkında"
+        component={AboutScreen}
+        options={{ tabBarButton: () => null }}
+      />
     </Tab.Navigator>
   );
 }
@@ -78,12 +86,6 @@ export default function AppNavigator() {
         options={({ route }) => ({
           title: route.params?.poem?.title ?? 'Şiir',
         })}
-      />
-      {/* Hakkında: soldaki ☰ menüyü açar; ekranın başlığı Stack'ten gelir */}
-      <Stack.Screen
-        name="Hakkında"
-        component={AboutScreen}
-        options={{ headerLeft: () => <MenuButton />, headerBackVisible: false }}
       />
     </Stack.Navigator>
   );
