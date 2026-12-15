@@ -5,7 +5,7 @@ export function normalizeText(text) {
   return text
     .toLowerCase()            // "RAVEN" → "raven"
     .replace(/ı/g, 'i')       // Türkçe klavyedeki noktasız ı → i ("ısrafel" → "israfel")
-    .replace(/̇/g, '')   // "İ" küçülünce "i" + birleşik nokta (U+0307) olur; noktayı sil
+    .replace(/\u0307/g, '')   // "İ" küçülünce "i" + birleşik nokta (U+0307) olur; noktayı sil
     .trim();                  // baştaki ve sondaki boşlukları at
 }
 // Not: toLocaleLowerCase('tr-TR') kullanılmadı; Türkçe kurallarla "Israfel" → "ısrafel" olur

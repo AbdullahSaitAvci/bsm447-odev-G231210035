@@ -57,7 +57,8 @@ function Sekmeler() {
       <Tab.Screen
         name="Liste"
         component={PoemListScreen}
-        options={{ title: 'Poe Şiirleri' }}
+        // title: başlık çubuğundaki yazı · tabBarLabel: alt sekmedeki yazı
+        options={{ title: 'Poe Şiirleri', tabBarLabel: 'Liste' }}
       />
       <Tab.Screen name="Kaydedilenler" component={SavedScreen} />
       {/* Hakkında: tabBarButton boş döndüğü için alt çubukta düğmesi çıkmaz, ama sekme olarak vardır */}
