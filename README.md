@@ -2,7 +2,7 @@
 
 BSM447 Mobil Uygulama Geliştirme dersi (2026–2027 Güz) dönem ödevi. React Native ve Expo ile yazılan, üç ekranlı (Liste → Detay → Kaydedilenler) bir şiir antolojisi uygulaması. Şiirler, uygulama çalışırken PoetryDB'den çekilir.
 
->> **Durum:** Uygulama çalışıyor, APK derlendi. Teslim hazırlığı sürüyor. İlerleme commit geçmişinde görülebilir.
+>> **Durum:** Tamamlandı (15 Aralık 2026). APK ve ekran kaydı bağlantıları aşağıda; ilerleme commit geçmişinde görülebilir.
 
 ## Ödev bilgileri
 
@@ -15,14 +15,14 @@ BSM447 Mobil Uygulama Geliştirme dersi (2026–2027 Güz) dönem ödevi. React 
 | Kalıcı veri yöntemi | AsyncStorage (`@react-native-async-storage/async-storage`) |
 | Veri kaynağı | [PoetryDB](https://poetrydb.org) · `https://poetrydb.org/author/Edgar%20Allan%20Poe` |
 
-| Liste | Detay | Kaydedilenler |
-| --- | --- | --- |
-| ![Liste](docs/screenshots/liste.jpeg) | ![Detay](docs/screenshots/detay.jpeg) | ![Kaydedilenler](docs/screenshots/kaydedilenler.jpeg) |
+| Liste | Detay | Kaydedilenler | Menü (☰) |
+| --- | --- | --- | --- |
+| ![Liste](docs/screenshots/liste.jpeg) | ![Detay](docs/screenshots/detay.jpeg) | ![Kaydedilenler](docs/screenshots/kaydedilenler.jpeg) | ![Menü](docs/screenshots/menu.jpeg) |
 
 ## Bağlantılar
 
-- **APK:** _(eklenecek — GitHub Releases)_
-- **Ekran kaydı (en fazla 1 dakika):** _(eklenecek)_
+- **APK:** [Kuzgun v1.0.0 · GitHub Releases](https://github.com/AbdullahSaitAvci/bsm447-odev-G231210035/releases/latest)
+- **Ekran kaydı (en fazla 1 dakika):** [Uygulama turu (YouTube)](https://www.youtube.com/watch?v=sIl7tnFWqzU)
 
 ## Uygulama ne yapıyor?
 
@@ -33,6 +33,7 @@ BSM447 Mobil Uygulama Geliştirme dersi (2026–2027 Güz) dönem ödevi. React 
 - Listenin üstünde "N kayıt" yazar ve aramayla güncellenir; sonuç yoksa "Sonuç bulunamadı" görünür (ek kural 3).
 - Her satırda, satır sayısına göre "Kısa" (≤ 14 satır) ya da "Uzun" rozeti bulunur.
 - "Rastgele şiir" düğmesi rastgele bir şiirin detayını açar.
+- Liste aşağı çekilince şiirler yeniden yüklenir.
 
 **Detay**
 
@@ -41,14 +42,19 @@ BSM447 Mobil Uygulama Geliştirme dersi (2026–2027 Güz) dönem ödevi. React 
 
 **Kaydedilenler**
 
-- Kaydedilen şiirleri listeler; uygulama kapatılıp açılınca kayıtlar yerinde durur.
+- Kaydedilen şiirleri listeler (en son kaydedilen en üstte); uygulama kapatılıp açılınca kayıtlar yerinde durur.
+
+**Menü (☰) ve Hakkında**
+
+- Sol üstteki hamburger menü soldan kayarak açılır; Liste, Kaydedilenler ve Hakkında ekranlarına geçirir.
+- Hakkında ekranı ödev bilgilerini ve kayıtlı şiir sayısını gösterir.
 
 ## Çalıştırma
 
 Gerekenler: Node.js 22.13 ya da üzeri; telefonda, projenin Expo SDK sürümüyle uyumlu Expo Go.
 
 ```bash
-git clone <bu deponun adresi>
+git clone https://github.com/AbdullahSaitAvci/bsm447-odev-G231210035.git
 cd bsm447-odev-G231210035
 npm install
 npx expo start
@@ -67,14 +73,14 @@ eas build -p android --profile preview
 ```
 App.js            Uygulamanın girişi: sağlayıcılar ve navigasyon
 src/
-  navigation/     Alt sekmeler (Liste, Kaydedilenler) + Detay için Stack
-  screens/        Liste, Detay ve Kaydedilenler ekranları
-  components/     Ortak parçalar (şiir satırı, Kısa/Uzun rozeti)
+  navigation/     Alt sekmeler (Liste, Kaydedilenler, menüden açılan Hakkında) + Detay için Stack
+  screens/        Liste, Detay, Kaydedilenler ve Hakkında ekranları
+  components/     Ortak parçalar (şiir satırı, Kısa/Uzun rozeti, hamburger menü)
   api/            PoetryDB isteği ve verinin hazırlanması
   context/        Kaydedilenlerin ekranlar arasında paylaşılması
   storage/        AsyncStorage okuma/yazma
   utils/          Arama için metin normalleştirme
-    theme.js        Renkler, yazı tipi ve boşluklar
+  theme.js        Renkler, yazı tipi ve boşluklar
 docs/
   MIMARI.md       Mimari kararlar ve veri akışı
 ```
@@ -85,6 +91,7 @@ Ayrıntılar için: [docs/MIMARI.md](docs/MIMARI.md)
 
 - React Native + Expo (JavaScript)
 - React Navigation: Bottom Tab Navigator + Native Stack Navigator
+- Hamburger menü: React Native `Modal` + `Animated` (ek paket olmadan)
 - AsyncStorage (kalıcı veri)
 - PoetryDB (açık şiir API'si)
 
