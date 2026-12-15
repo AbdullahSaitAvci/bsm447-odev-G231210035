@@ -61,11 +61,11 @@ function Sekmeler() {
         options={{ title: 'Poe Şiirleri', tabBarLabel: 'Liste' }}
       />
       <Tab.Screen name="Kaydedilenler" component={SavedScreen} />
-      {/* Hakkında: tabBarButton boş döndüğü için alt çubukta düğmesi çıkmaz, ama sekme olarak vardır */}
+      {/* Hakkında: display 'none' ile alt çubukta yer kaplamaz; yalnızca ☰ menüden açılır */}
       <Tab.Screen
         name="Hakkında"
         component={AboutScreen}
-        options={{ tabBarButton: () => null }}
+        options={{ tabBarItemStyle: { display: 'none' } }} 
       />
     </Tab.Navigator>
   );
